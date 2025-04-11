@@ -1104,6 +1104,7 @@ function _Chat() {
 
   const doSubmit = (userInput: string) => {
     if (userInput.trim() === "" && isEmpty(attachImages)) return;
+
     const matchCommand = chatCommands.match(userInput);
     if (matchCommand.matched) {
       setUserInput("");
@@ -1111,6 +1112,7 @@ function _Chat() {
       matchCommand.invoke();
       return;
     }
+
     setIsLoading(true);
     chatStore
       .onUserInput(userInput, attachImages)
@@ -1334,6 +1336,8 @@ function _Chat() {
     return session.mask.hideContext ? [] : session.mask.context.slice();
   }, [session.mask.context, session.mask.hideContext]);
 
+  // console.log(context);
+
   if (
     context.length === 0 &&
     session.messages.at(0)?.content !== BOT_HELLO.content
@@ -1383,6 +1387,7 @@ function _Chat() {
     userInput,
   ]);
 
+  // Keeps track of which messages are currently being displayed.
   const [msgRenderIndex, _setMsgRenderIndex] = useState(
     Math.max(0, renderMessages.length - CHAT_PAGE_SIZE),
   );
@@ -1768,6 +1773,7 @@ function _Chat() {
             setShowModal={setShowPromptModal}
           />
         </div>
+
         <div className={styles["chat-main"]}>
           <div className={styles["chat-body-container"]}>
             <div
@@ -2039,6 +2045,7 @@ function _Chat() {
                   );
                 })}
             </div>
+
             <div className={styles["chat-input-panel"]}>
               <PromptHints
                 prompts={promptHints}
@@ -2126,6 +2133,7 @@ function _Chat() {
               </label>
             </div>
           </div>
+
           <div
             className={clsx(styles["chat-side-panel"], {
               [styles["mobile"]]: isMobileScreen,
@@ -2145,6 +2153,7 @@ function _Chat() {
           </div>
         </div>
       </div>
+
       {showExport && (
         <ExportMessageModal onClose={() => setShowExport(false)} />
       )}

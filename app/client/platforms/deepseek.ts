@@ -152,6 +152,9 @@ export class DeepSeekApi implements LLMApi {
           // parseSSE
           (text: string, runTools: ChatMessageTool[]) => {
             // console.log("parseSSE", text, runTools);
+
+            // {"id":"7ca8cc0d-f6da-407a-ae5f-e93aac1bdcc1","object":"chat.completion.chunk","created":1743407846,"model":"deepseek-chat","system_fingerprint":"fp_3d5141a69a_prod0225",
+            // "choices":[{"index":0,"delta":{"content":"Here"},"logprobs":null,"finish_reason":null}]}
             const json = JSON.parse(text);
             const choices = json.choices as Array<{
               delta: {

@@ -248,6 +248,41 @@ export class ChatGPTApi implements LLMApi {
       }
     }
 
+    //   {
+    //     "messages": [
+    //         {
+    //             "role": "system",
+    //             "content": "\nYou are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2023-10\nCurrent model: gpt-4o-mini\nCurrent time: Fri Mar 28 2025 15:02:09 GMT+0800 (China Standard Time)\nLatex inline: \\(x^2\\) \nLatex block: $$e=mc^2$$\n\n"
+    //         },
+    //         {
+    //             "role": "user",
+    //             "content": "ddd"
+    //         },
+    //         {
+    //             "role": "assistant",
+    //             "content": "\n\n```json\n{\n  \"cause\": {\n    \"name\": \"ConnectTimeoutError\",\n    \"code\": \"UND_ERR_CONNECT_TIMEOUT\",\n    \"message\": \"Connect Timeout Error\"\n  }\n}\n```"
+    //         },
+    //         {
+    //             "role": "user",
+    //             "content": "ddddd"
+    //         },
+    //         {
+    //             "role": "assistant",
+    //             "content": "\n\n```json\n{\n  \"cause\": {\n    \"name\": \"ConnectTimeoutError\",\n    \"code\": \"UND_ERR_CONNECT_TIMEOUT\",\n    \"message\": \"Connect Timeout Error\"\n  }\n}\n```"
+    //         },
+    //         {
+    //             "role": "user",
+    //             "content": "eddd"
+    //         }
+    //     ],
+    //     "stream": true,
+    //     "model": "gpt-4o-mini",
+    //     "temperature": 0.5,
+    //     "presence_penalty": 0,
+    //     "frequency_penalty": 0,
+    //     "top_p": 1,
+    //     "max_tokens": 4000
+    // }
     console.log("[Request] openai payload: ", requestPayload);
 
     const shouldStream = !isDalle3 && !!options.config.stream;

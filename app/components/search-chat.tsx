@@ -69,10 +69,14 @@ export function SearchChatPage() {
 
   useEffect(() => {
     const intervalId = setInterval(() => {
+      console.log("log");
+
       if (searchInputRef.current) {
         const currentValue = searchInputRef.current.value;
         if (currentValue !== previousValueRef.current) {
           if (currentValue.length > 0) {
+            console.log("interval search");
+
             const result = doSearch(currentValue);
             setSearchResults(result);
           }

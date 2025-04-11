@@ -35,44 +35,45 @@ export function createPersistStore<T extends object, M>(
   persistOptions: SecondParam<typeof persist<T & M & MakeUpdater<T>>>,
 ) {
   persistOptions.storage = createJSONStorage(() => indexedDBStorage);
+
   const oldOonRehydrateStorage = persistOptions?.onRehydrateStorage;
   persistOptions.onRehydrateStorage = (state) => {
     oldOonRehydrateStorage?.(state);
     return () => state.setHasHydrated(true);
   };
 
-  return create(
-    persist(
-      combine(
-        {
-          ...state,
-          lastUpdateTime: 0,
-          _hasHydrated: false,
-        },
-        (set, get) => {
-          return {
-            ...methods(set, get as any),
+  const aftercombine = combine(
+    {
+      ...state,
+      lastUpdateTime: 0,
+      _hasHydrated: false,
+    },
+    (set, get) => {
+      return {
+        ...methods(set, get as any),
 
-            markUpdate() {
-              set({ lastUpdateTime: Date.now() } as Partial<
-                T & M & MakeUpdater<T>
-              >);
-            },
-            update(updater) {
-              const state = deepClone(get());
-              updater(state);
-              set({
-                ...state,
-                lastUpdateTime: Date.now(),
-              });
-            },
-            setHasHydrated: (state: boolean) => {
-              set({ _hasHydrated: state } as Partial<T & M & MakeUpdater<T>>);
-            },
-          } as M & MakeUpdater<T>;
+        markUpdate() {
+          set({ lastUpdateTime: Date.now() } as Partial<
+            T & M & MakeUpdater<T>
+          >);
         },
-      ),
-      persistOptions as any,
-    ),
+        update(updater) {
+          const state = deepClone(get());
+          updater(state);
+          set({
+            ...state,
+            lastUpdateTime: Date.now(),
+          });
+        },
+        setHasHydrated: (state: boolean) => {
+          set({ _hasHydrated: state } as Partial<T & M & MakeUpdater<T>>);
+        },
+      } as M & MakeUpdater<T>;
+    },
   );
+
+  const persistStore = persist(aftercombine, persistOptions as any);
+  const finalStore = create(persistStore);
+
+  return finalStore;
 }

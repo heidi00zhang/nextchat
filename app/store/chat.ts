@@ -54,6 +54,11 @@ export type ChatMessageTool = {
   errorMsg?: string;
 };
 
+// export interface RequestMessage {
+//   role: MessageRole;
+//   content: string | MultimodalContent[];
+// }
+
 export type ChatMessage = RequestMessage & {
   date: string;
   streaming?: boolean;
@@ -450,6 +455,7 @@ export const useChatStore = createPersistStore(
             ...userMessage,
             content: mContent,
           };
+
           session.messages = session.messages.concat([
             savedUserMessage,
             botMessage,
@@ -462,18 +468,26 @@ export const useChatStore = createPersistStore(
           messages: sendMessages,
           config: { ...modelConfig, stream: true },
           onUpdate(message) {
+            // usage[utils/chat.ts/"animateResponseText"]: options.onUpdate?.(responseText, fetchText);
+
             botMessage.streaming = true;
             if (message) {
               botMessage.content = message;
+              // console.log("[botMessage]:", message);
             }
+
             get().updateTargetSession(session, (session) => {
+              // below line can be removed
               session.messages = session.messages.concat();
             });
           },
           async onFinish(message) {
+            // usage: options.onFinish(responseText + remainText, responseRes);
+
             botMessage.streaming = false;
             if (message) {
               botMessage.content = message;
+              console.log("[finish botMessage]:", botMessage);
               botMessage.date = new Date().toLocaleString();
               get().onNewMessage(botMessage, session);
             }
@@ -734,6 +748,7 @@ export const useChatStore = createPersistStore(
 
         const historyMsgLength = countMessages(toBeSummarizedMsgs);
 
+        // 如果当前要总结的消息太长，截取最近 historyMessageCount 条（例如最近 20 条）
         if (historyMsgLength > (modelConfig?.max_tokens || 4000)) {
           const n = toBeSummarizedMsgs.length;
           toBeSummarizedMsgs = toBeSummarizedMsgs.slice(
@@ -742,7 +757,7 @@ export const useChatStore = createPersistStore(
         }
         const memoryPrompt = get().getMemoryPrompt();
         if (memoryPrompt) {
-          // add memory prompt
+          // 添加已有 memoryPrompt（旧摘要），保证上下文连贯。
           toBeSummarizedMsgs.unshift(memoryPrompt);
         }
 
@@ -764,6 +779,7 @@ export const useChatStore = createPersistStore(
            **/
           const { max_tokens, ...modelcfg } = modelConfig;
           api.llm.chat({
+            // 把未总结消息 + 一个系统提示 “请总结这些内容” 一起发给 LLM
             messages: toBeSummarizedMsgs.concat(
               createMessage({
                 role: "system",
@@ -802,6 +818,7 @@ export const useChatStore = createPersistStore(
           // TODO: should update chat count and word count
         });
       },
+
       updateTargetSession(
         targetSession: ChatSession,
         updater: (session: ChatSession) => void,
@@ -809,9 +826,17 @@ export const useChatStore = createPersistStore(
         const sessions = get().sessions;
         const index = sessions.findIndex((s) => s.id === targetSession.id);
         if (index < 0) return;
+        // const length = sessions[index].messages.length;
+        // console.log(
+        //   "[updateTargetSession]:",
+        //   sessions[index].messages[length - 1].content,
+        // );
+
         updater(sessions[index]);
+
         set(() => ({ sessions }));
       },
+
       async clearAllData() {
         await indexedDBStorage.clear();
         localStorage.clear();
